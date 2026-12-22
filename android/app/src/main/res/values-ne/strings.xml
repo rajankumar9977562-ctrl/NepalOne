@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">नेपालवन</string>
+    <string name="app_tagline">एउटै प्लेटफर्म। अनन्त सम्भावनाहरू।</string>
+    <string name="label_demo">डेमो</string>
+    <string name="foundation_meta">चरण २ र ३ · थिम: %1$s · भाषा: %2$s</string>
+
+    <!-- बटम नेभिगेसन (५ प्रमुख गन्तव्य) -->
+    <string name="nav_home">गृहपृष्ठ</string>
+    <string name="nav_learn">सिकाइ</string>
+    <string name="nav_vacancy">रिक्त पद</string>
+    <string name="nav_library">पुस्तकालय</string>
+    <string name="nav_profile">प्रोफाइल</string>
+    <string name="nav_search">खोज</string>
+
+    <!-- अनबोर्डिङ र प्राथमिकता -->
+    <string name="onboarding_intro">लोकसेवा, बैंकिङ, शिक्षा र सुरक्षा निकायको तयारीका लागि संरचित नोट, प्रगति ट्र्याकिङ र द्विभाषी सुविधा।</string>
+    <string name="pref_language">भाषा</string>
+    <string name="pref_theme">थिम</string>
+    <string name="theme_light">उज्यालो</string>
+    <string name="theme_dark">अँध्यारो</string>
+    <string name="theme_system">प्रणाली</string>
+    <string name="action_get_started">सुरु गर्नुहोस्</string>
+
+    <!-- गृह ड्यासबोर्ड -->
+    <string name="home_greeting">स्वागत छ</string>
+    <string name="home_motivation">नियमित दैनिक पुनरावलोकनले स्थायी आत्मविश्वास निर्माण गर्छ।</string>
+    <string name="home_notifications">सूचनाहरू</string>
+    <string name="home_daily_challenge">दैनिक चुनौती</string>
+    <string name="home_categories">तयारीका श्रेणीहरू</string>
+    <string name="home_study_progress">दैनिक अध्ययन प्रगति</string>
+    <string name="home_completed_chapters">सम्पन्न अध्यायहरू</string>
+    <string name="home_study_time">अध्ययन समय</string>
+    <string name="home_vacancy_center">रिक्त पद केन्द्र</string>
+    <string name="home_reminders">आगामी स्मरणपत्रहरू</string>
+    <string name="reminders_empty">अहिलेसम्म कुनै परीक्षा स्मरणपत्र सुरक्षित छैन।</string>
+    <string name="vacancy_verified_only_note">प्रमाणित सूचना मात्र — संघीय सरकार र सात प्रदेशहरू।</string>
+    <string name="vacancy_empty_message">अहिले कुनै आधिकारिक रिक्त पद सूचना जोडिएको छैन। नक्कली विज्ञापनहरू कहिल्यै देखाइँदैन।</string>
+    <string name="library_summary">पुस्तक, PDF र सुरक्षित कागजात</string>
+    <string name="library_empty_message">आगामी चरणमा अध्ययन पुस्तक र PDF हरू यहाँ सुरक्षित गर्नुहोस्।</string>
+    <string name="assistant_summary">GK, IQ र लोकसेवा मार्गदर्शन</string>
+    <string name="assistant_demo_notice">यो डेमो सहायक मात्र हो — ब्याकएन्ड AI अझै जोडिएको छैन।</string>
+
+    <!-- कार्य र पाठ्यक्रम -->
+    <string name="action_start">सुरु गर्नुहोस्</string>
+    <string name="action_view_all">सबै हेर्नुहोस्</string>
+    <string name="action_manage_profile">प्राथमिकता व्यवस्थापन</string>
+    <string name="action_open_vacancies">रिक्त पद केन्द्र खोल्नुहोस्</string>
+    <string name="action_start_learning">अध्ययन सुरु गर्नुहोस्</string>
+    <string name="action_continue_learning">अध्ययन जारी राख्नुहोस्</string>
+    <string name="feature_subjects">विषयहरू</string>
+    <string name="feature_assistant">सहायक</string>
+    <string name="search_subjects_hint">अंग्रेजी वा नेपालीमा विषय खोज्नुहोस्</string>
+    <string name="curriculum_demo_disclaimer">डेमो पाठ्यक्रम संरचना — आधिकारिक पाठ्यक्रम भएको दाबी गरिएको छैन।</string>
+
+    <!-- अवस्थाहरू -->
+    <string name="state_loading">सामग्री लोड हुँदैछ...</string>
+    <string name="state_empty_title">यहाँ अहिले केही छैन</string>
+    <string name="state_empty_message">यस मोड्युलको सामग्री आगामी चरणमा उपलब्ध हुनेछ।</string>
+    <string name="state_error_title">समस्या देखा पर्यो</string>
+    <string name="state_error_generic">अहिले डेटा लोड गर्न सकिएन। कृपया पुनः प्रयास गर्नुहोस्।</string>
+    <string name="action_retry">पुनः प्रयास गर्नुहोस्</string>
+</resources>

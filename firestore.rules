@@ -1,0 +1,335 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'rajankumar9977562@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'provider', 'lang', 'role',
+          'dailyGoalMinutes', 'notificationsEnabled', 'studyRemindersEnabled',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'phoneNumber', 'photoURL',
+          'provider', 'preferredTrack', 'dailyGoalMinutes', 'lang', 'role',
+          'notificationsEnabled', 'studyRemindersEnabled', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() <= 100
+        && (!('email' in data) || (data.email is string && data.email.size() <= 160))
+        && (!('phoneNumber' in data) || (data.phoneNumber is string && data.phoneNumber.size() <= 24))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && (!('preferredTrack' in data) || (data.preferredTrack is string && data.preferredTrack.size() <= 80))
+        && data.provider in ['google', 'password', 'phone', 'other']
+        && data.lang in ['en', 'ne']
+        && data.role == 'user'
+        && data.dailyGoalMinutes is int && data.dailyGoalMinutes >= 10 && data.dailyGoalMinutes <= 720
+        && data.notificationsEnabled is bool
+        && data.studyRemindersEnabled is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProgressList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isValidUserProgress(data) {
+      return data.keys().hasAll([
+          'ownerId', 'completedChapters', 'completedTopics', 'bookmarkedChapters',
+          'bookmarkedResourceIds', 'bookmarkedQuestionIds', 'bookmarkedVacancyIds',
+          'testsCompleted', 'studyMinutesLogged', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'completedChapters', 'completedTopics', 'bookmarkedChapters',
+          'bookmarkedResourceIds', 'bookmarkedQuestionIds', 'bookmarkedVacancyIds',
+          'visitedChapters', 'loksewaCompletedLessons',
+          'testsCompleted', 'totalScorePoints', 'studyMinutesLogged', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && isValidProgressList(data.completedChapters, 300)
+        && isValidProgressList(data.completedTopics, 500)
+        && isValidProgressList(data.bookmarkedChapters, 300)
+        && isValidProgressList(data.bookmarkedResourceIds, 200)
+        && isValidProgressList(data.bookmarkedQuestionIds, 500)
+        && isValidProgressList(data.bookmarkedVacancyIds, 200)
+        && (!('visitedChapters' in data) || isValidProgressList(data.visitedChapters, 200))
+        && (!('loksewaCompletedLessons' in data) || isValidProgressList(data.loksewaCompletedLessons, 200))
+        && data.testsCompleted is int && data.testsCompleted >= 0 && data.testsCompleted <= 100000
+        && (!('totalScorePoints' in data) || (data.totalScorePoints is int && data.totalScorePoints >= 0))
+        && data.studyMinutesLogged is int && data.studyMinutesLogged >= 0 && data.studyMinutesLogged <= 1000000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudyPlanTask(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'moduleId', 'targetDate', 'durationMinutes',
+          'priority', 'completed', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'moduleId', 'targetDate', 'durationMinutes',
+          'priority', 'completed', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.moduleId in ['loksewa', 'banking', 'shikshak', 'nepal_police', 'apf', 'nepal_army', 'gk_iq', 'library']
+        && data.targetDate is string && data.targetDate.size() >= 1 && data.targetDate.size() <= 32
+        && data.durationMinutes is int && data.durationMinutes >= 5 && data.durationMinutes <= 600
+        && data.priority in ['high', 'medium', 'low']
+        && data.completed is bool
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 400))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPdfDocument(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'moduleId', 'category', 'fileName',
+          'sizeBytes', 'batchId', 'uploadedBy', 'downloadCount', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'moduleId', 'category', 'description', 'fileName',
+          'sizeBytes', 'batchId', 'uploadedBy', 'downloadCount', 'createdAt'
+        ])
+        && data.id is string && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.moduleId in ['loksewa', 'banking', 'shikshak', 'nepal_police', 'apf', 'nepal_army', 'gk_iq', 'library']
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && (!('description' in data) || (data.description is string && data.description.size() <= 400))
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 180
+        && data.sizeBytes is int && data.sizeBytes > 0 && data.sizeBytes <= 16777216
+        && data.batchId is string && isValidId(data.batchId)
+        && data.uploadedBy is string && isValidId(data.uploadedBy)
+        && data.downloadCount is int && data.downloadCount >= 0
+        && data.createdAt is timestamp;
+    }
+
+    function isValidBatchLog(data) {
+      return data.keys().hasAll(['userId', 'type', 'fileCount', 'fileNames', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'userEmail', 'type', 'fileCount', 'fileNames', 'createdAt'])
+        && data.userId is string && data.userId == request.auth.uid && isValidId(data.userId)
+        && (!('userEmail' in data) || (data.userEmail is string && data.userEmail.size() <= 160))
+        && data.type in ['upload', 'download']
+        && data.fileCount is int
+        && ((data.type == 'upload' && data.fileCount >= 1 && data.fileCount <= 5) ||
+            (data.type == 'download' && data.fileCount >= 1 && data.fileCount <= 2))
+        && data.fileNames is list && data.fileNames.size() == data.fileCount
+        && data.fileNames[0] is string
+        && data.createdAt is timestamp;
+    }
+
+    function isValidVacancy(data) {
+      return data.keys().hasAll([
+          'titleEn', 'organization', 'provinceId', 'category',
+          'deadline', 'createdBy', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'titleEn', 'titleNe', 'organization', 'provinceId', 'category',
+          'publishedDate', 'deadline', 'description', 'officialUrl',
+          'createdBy', 'createdAt'
+        ])
+        && data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 180
+        && (!('titleNe' in data) || (data.titleNe is string && data.titleNe.size() <= 180))
+        && data.organization is string && data.organization.size() >= 1 && data.organization.size() <= 140
+        && data.provinceId in ['federal', 'koshi', 'madhesh', 'bagmati', 'gandaki', 'lumbini', 'karnali', 'sudurpashchim']
+        && data.category in ['loksewa', 'banking', 'education', 'nepal_police', 'armed_police_force', 'nepal_army', 'other']
+        && (!('publishedDate' in data) || (data.publishedDate is string && data.publishedDate.size() <= 32))
+        && data.deadline is string && data.deadline.size() >= 1 && data.deadline.size() <= 32
+        && (!('description' in data) || (data.description is string && data.description.size() <= 800))
+        && (!('officialUrl' in data) || (data.officialUrl is string && data.officialUrl.size() <= 300))
+        && data.createdBy is string && isValidId(data.createdBy)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAnnouncement(data) {
+      return data.keys().hasAll(['titleEn', 'bodyEn', 'moduleId', 'createdBy', 'createdAt'])
+        && data.keys().hasOnly(['titleEn', 'titleNe', 'bodyEn', 'moduleId', 'createdBy', 'createdAt'])
+        && data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 140
+        && (!('titleNe' in data) || (data.titleNe is string && data.titleNe.size() <= 140))
+        && data.bodyEn is string && data.bodyEn.size() >= 1 && data.bodyEn.size() <= 500
+        && data.moduleId in ['all', 'loksewa', 'banking', 'shikshak', 'nepal_police', 'apf', 'nepal_army', 'library']
+        && data.createdBy is string && isValidId(data.createdBy)
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Private user profiles (PII isolated strictly to owner/admin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isValidUserProfile(incoming())
+        && isOwner(userId)
+        && incoming().uid == existing().uid
+        && incoming().role == existing().role
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'phoneNumber', 'photoURL',
+          'preferredTrack', 'dailyGoalMinutes', 'lang',
+          'notificationsEnabled', 'studyRemindersEnabled', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      // Private per-user study progress & bookmarks
+      match /progress/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isValidId(userId) && isValidId(docId)
+          && isOwner(userId)
+          && isValidUserProgress(incoming())
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(docId)
+          && isValidUserProgress(incoming())
+          && isOwner(userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'completedChapters', 'completedTopics', 'bookmarkedChapters',
+            'bookmarkedResourceIds', 'bookmarkedQuestionIds', 'bookmarkedVacancyIds',
+            'visitedChapters', 'loksewaCompletedLessons',
+            'testsCompleted', 'totalScorePoints', 'studyMinutesLogged', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Personal Study Planner tasks
+      match /studyPlan/{taskId} {
+        allow get: if isValidId(userId) && isValidId(taskId) && (isOwner(userId) || isAdmin());
+        allow list: if (isOwner(userId) && resource.data.ownerId == request.auth.uid) || isAdmin();
+        allow create: if isValidId(userId) && isValidId(taskId)
+          && isOwner(userId)
+          && isValidStudyPlanTask(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(taskId)
+          && isValidStudyPlanTask(incoming())
+          && isOwner(userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'moduleId', 'targetDate', 'durationMinutes',
+            'priority', 'completed', 'notes', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(taskId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // Trusted Admin Allowlist (no client writes)
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    // PDF Metadata Catalog (public read for non-PII catalog, admin-only mutations + signed-in downloadCount++)
+    match /pdfDocuments/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if resource.data.sizeBytes > 0;
+      allow create: if isValidId(docId)
+        && isAdmin()
+        && isValidPdfDocument(incoming())
+        && incoming().uploadedBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(docId)
+        && isValidPdfDocument(incoming())
+        && incoming().uploadedBy == existing().uploadedBy
+        && incoming().createdAt == existing().createdAt
+        && (
+          isAdmin() ||
+          (isSignedIn() && incoming().diff(existing()).affectedKeys().hasOnly(['downloadCount'])
+            && incoming().downloadCount == existing().downloadCount + 1)
+        );
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+
+    // Upload/Download Batch Audit Logs (strict 5 upload / 2 download caps)
+    match /batchLogs/{logId} {
+      allow get: if isValidId(logId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isValidId(logId)
+        && isSignedIn()
+        && isValidBatchLog(incoming())
+        && incoming().createdAt == request.time
+        && ((incoming().type == 'upload' && isAdmin()) || incoming().type == 'download');
+      allow update, delete: if false;
+    }
+
+    // Vacancy Notices (public read, admin-only write)
+    match /vacancies/{vacancyId} {
+      allow get: if isValidId(vacancyId);
+      allow list: if resource.data.provinceId in ['federal', 'koshi', 'madhesh', 'bagmati', 'gandaki', 'lumbini', 'karnali', 'sudurpashchim'];
+      allow create: if isValidId(vacancyId)
+        && isAdmin()
+        && isValidVacancy(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(vacancyId)
+        && isAdmin()
+        && isValidVacancy(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'titleEn', 'titleNe', 'organization', 'provinceId', 'category',
+          'publishedDate', 'deadline', 'description', 'officialUrl'
+        ]);
+      allow delete: if isValidId(vacancyId) && isAdmin();
+    }
+
+    // Admin Announcements (public read, admin-only write)
+    match /adminAnnouncements/{annId} {
+      allow get: if isValidId(annId);
+      allow list: if resource.data.moduleId in ['all', 'loksewa', 'banking', 'shikshak', 'nepal_police', 'apf', 'nepal_army', 'library'];
+      allow create: if isValidId(annId)
+        && isAdmin()
+        && isValidAnnouncement(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(annId)
+        && isAdmin()
+        && isValidAnnouncement(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'titleEn', 'titleNe', 'bodyEn', 'moduleId'
+        ]);
+      allow delete: if isValidId(annId) && isAdmin();
+    }
+  }
+}

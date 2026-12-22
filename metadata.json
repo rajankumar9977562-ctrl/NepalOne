@@ -1,0 +1,8 @@
+{
+  "name": "Remix NepalOne",
+  "description": "One Platform. Endless Possibilities. Native Android Phase 1 Clean Architecture foundation and interactive project explorer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NepalOne</string>
+    <string name="app_tagline">One Platform. Endless Possibilities.</string>
+    <string name="label_demo">Demo</string>
+    <string name="foundation_meta">Phase 2 &amp; 3 · Theme: %1$s · Lang: %2$s</string>
+
+    <!-- Bottom Navigation (5 primary destinations) -->
+    <string name="nav_home">Home</string>
+    <string name="nav_learn">Learn</string>
+    <string name="nav_vacancy">Vacancy</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_profile">Profile</string>
+    <string name="nav_search">Search</string>
+
+    <!-- Onboarding & Preferences -->
+    <string name="onboarding_intro">Prepare for Loksewa, Banking, Education, and Security Forces with structured notes, progress tracking, and bilingual support.</string>
+    <string name="pref_language">Language</string>
+    <string name="pref_theme">Appearance</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">System</string>
+    <string name="action_get_started">Get Started</string>
+
+    <!-- Home Dashboard -->
+    <string name="home_greeting">Welcome back</string>
+    <string name="home_motivation">Steady daily revision builds lasting confidence.</string>
+    <string name="home_notifications">Notifications</string>
+    <string name="home_daily_challenge">Daily Challenge</string>
+    <string name="home_categories">Preparation Categories</string>
+    <string name="home_study_progress">Daily Study Progress</string>
+    <string name="home_completed_chapters">Completed Chapters</string>
+    <string name="home_study_time">Study Time</string>
+    <string name="home_vacancy_center">Vacancy Center</string>
+    <string name="home_reminders">Upcoming Reminders</string>
+    <string name="reminders_empty">No saved examination reminders yet.</string>
+    <string name="vacancy_verified_only_note">Verified notices only — Federal Government and seven provinces.</string>
+    <string name="vacancy_empty_message">No official vacancy notices have been connected yet. Demo placeholders never list fabricated openings.</string>
+    <string name="library_summary">Books, PDFs &amp; saved docs</string>
+    <string name="library_empty_message">Save study PDFs and books here once connected in a future phase.</string>
+    <string name="assistant_summary">GK, IQ &amp; Loksewa guidance</string>
+    <string name="assistant_demo_notice">Demo Assistant only — backend AI integration is not yet enabled.</string>
+
+    <!-- Actions & Curriculum -->
+    <string name="action_start">Start</string>
+    <string name="action_view_all">View all</string>
+    <string name="action_manage_profile">Manage preferences</string>
+    <string name="action_open_vacancies">Open Vacancy Center</string>
+    <string name="action_start_learning">Start Learning</string>
+    <string name="action_continue_learning">Continue Learning</string>
+    <string name="feature_subjects">Subjects</string>
+    <string name="feature_assistant">Assistant</string>
+    <string name="search_subjects_hint">Search subjects in English or Nepali</string>
+    <string name="curriculum_demo_disclaimer">Demo curriculum structure — not claimed as official syllabi.</string>
+
+    <!-- States -->
+    <string name="state_loading">Loading content...</string>
+    <string name="state_empty_title">Nothing here yet</string>
+    <string name="state_empty_message">Content for this module will appear in a future phase.</string>
+    <string name="state_error_title">Something went wrong</string>
+    <string name="state_error_generic">Unable to load data right now. Please try again.</string>
+    <string name="action_retry">Retry</string>
+</resources>

@@ -1,0 +1,176 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and study preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phoneNumber": { "type": "string", "maxLength": 24 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "provider": { "type": "string", "enum": ["google", "password", "phone", "other"] },
+        "preferredTrack": { "type": "string", "maxLength": 80 },
+        "dailyGoalMinutes": { "type": "integer" },
+        "lang": { "type": "string", "enum": ["en", "ne"] },
+        "role": { "type": "string", "enum": ["user"] },
+        "notificationsEnabled": { "type": "boolean" },
+        "studyRemindersEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "provider", "lang", "role", "dailyGoalMinutes", "notificationsEnabled", "studyRemindersEnabled", "createdAt", "updatedAt"]
+    },
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Private per-user study progress, bookmarks, test stats, and reminders.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "completedChapters": { "type": "array" },
+        "completedTopics": { "type": "array" },
+        "bookmarkedChapters": { "type": "array" },
+        "bookmarkedResourceIds": { "type": "array" },
+        "bookmarkedQuestionIds": { "type": "array" },
+        "bookmarkedVacancyIds": { "type": "array" },
+        "visitedChapters": { "type": "array" },
+        "loksewaCompletedLessons": { "type": "array" },
+        "testsCompleted": { "type": "integer" },
+        "totalScorePoints": { "type": "integer" },
+        "studyMinutesLogged": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "completedChapters", "completedTopics", "bookmarkedChapters", "bookmarkedResourceIds", "bookmarkedQuestionIds", "bookmarkedVacancyIds", "testsCompleted", "studyMinutesLogged", "updatedAt"]
+    },
+    "StudyPlanTask": {
+      "title": "StudyPlanTask",
+      "description": "Personal study planner entry owned by a single user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "moduleId": { "type": "string", "enum": ["loksewa", "banking", "shikshak", "nepal_police", "apf", "nepal_army", "gk_iq", "library"] },
+        "targetDate": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "durationMinutes": { "type": "integer" },
+        "priority": { "type": "string", "enum": ["high", "medium", "low"] },
+        "completed": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "moduleId", "targetDate", "durationMinutes", "priority", "completed", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-trusted admin allowlist entry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "PdfDocument": {
+      "title": "PdfDocument",
+      "description": "Metadata for cloud/server-stored study PDFs uploaded by Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "moduleId": { "type": "string", "enum": ["loksewa", "banking", "shikshak", "nepal_police", "apf", "nepal_army", "gk_iq", "library"] },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 400 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "sizeBytes": { "type": "integer" },
+        "batchId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uploadedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "downloadCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "moduleId", "category", "fileName", "sizeBytes", "batchId", "uploadedBy", "downloadCount", "createdAt"]
+    },
+    "BatchLog": {
+      "title": "BatchLog",
+      "description": "Audit log enforcing max 5 PDF uploads per batch (admin) and max 2 PDF downloads per batch (users).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "type": { "type": "string", "enum": ["upload", "download"] },
+        "fileCount": { "type": "integer" },
+        "fileNames": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "fileCount", "fileNames", "createdAt"]
+    },
+    "VacancyNotice": {
+      "title": "VacancyNotice",
+      "description": "Admin-managed verified vacancy notices across Federal, 7 Provinces, Banking, TSC, and Security.",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "titleNe": { "type": "string", "maxLength": 180 },
+        "organization": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "provinceId": { "type": "string", "enum": ["federal", "koshi", "madhesh", "bagmati", "gandaki", "lumbini", "karnali", "sudurpashchim"] },
+        "category": { "type": "string", "enum": ["loksewa", "banking", "education", "nepal_police", "armed_police_force", "nepal_army", "other"] },
+        "publishedDate": { "type": "string", "maxLength": 32 },
+        "deadline": { "type": "string", "maxLength": 32 },
+        "description": { "type": "string", "maxLength": 800 },
+        "officialUrl": { "type": "string", "maxLength": 300 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleEn", "organization", "provinceId", "category", "deadline", "createdBy", "createdAt"]
+    },
+    "AdminAnnouncement": {
+      "title": "AdminAnnouncement",
+      "description": "Official bilingual announcement displayed in user notifications.",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "titleNe": { "type": "string", "maxLength": 140 },
+        "bodyEn": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "moduleId": { "type": "string", "enum": ["all", "loksewa", "banking", "shikshak", "nepal_police", "apf", "nepal_army", "library"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleEn", "bodyEn", "moduleId", "createdBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile isolated to owner and admin."
+    },
+    "/users/{userId}/progress/{docId}": {
+      "schema": { "$ref": "#/entities/UserProgress" },
+      "description": "Individual study progress and bookmarks owned exclusively by userId."
+    },
+    "/users/{userId}/studyPlan/{taskId}": {
+      "schema": { "$ref": "#/entities/StudyPlanTask" },
+      "description": "Personal study planner tasks owned exclusively by userId."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin allowlist (read by self/admin, write denied from clients)."
+    },
+    "/pdfDocuments/{docId}": {
+      "schema": { "$ref": "#/entities/PdfDocument" },
+      "description": "Catalog metadata for admin-uploaded study PDFs."
+    },
+    "/batchLogs/{logId}": {
+      "schema": { "$ref": "#/entities/BatchLog" },
+      "description": "Audit logs for PDF upload (max 5) and download (max 2) batches."
+    },
+    "/vacancies/{vacancyId}": {
+      "schema": { "$ref": "#/entities/VacancyNotice" },
+      "description": "Publicly readable vacancy notices managed by admins."
+    },
+    "/adminAnnouncements/{annId}": {
+      "schema": { "$ref": "#/entities/AdminAnnouncement" },
+      "description": "Publicly readable study announcements managed by admins."
+    }
+  }
+}
